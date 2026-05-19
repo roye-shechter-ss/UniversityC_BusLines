@@ -1,5 +1,12 @@
-**Competition Declaration:**
-This project is submitted for the purpose of participating in a competition.
+# 🚀 AgenticSort-Framework
+
+**Repository:** [roye-shechter-ss/AgenticSort-Framework](https://github.com/roye-shechter-ss/AgenticSort-Framework)
+
+---
+
+## 🏆 Competition Declaration
+> **The project is submitted for participation in the competition.**
+
 
 # UniversityC_BusLines — Hybrid C / Python Bus Line Sorter
 
