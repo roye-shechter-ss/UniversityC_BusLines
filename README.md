@@ -1,4 +1,8 @@
+**Competition Declaration:**
+This project is submitted for the purpose of participating in a competition.
+
 # UniversityC_BusLines — Hybrid C / Python Bus Line Sorter
+
 
 A hybrid C + Python implementation of a bus-line sorter. The sorting algorithms (bubble and quicksort) are implemented in C using strict pointer arithmetic; Python invokes them through `ctypes` and owns I/O, validation, visualization, testing, and AI-augmented performance profiling.
 
