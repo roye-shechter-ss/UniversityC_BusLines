@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(Get-Command *)"
+      "PowerShell(Get-Command *)",
+      "Bash(wsl bash *)"
     ]
   }
 }

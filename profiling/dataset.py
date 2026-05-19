@@ -7,6 +7,7 @@ import string
 from bus_lines_binding import BusLine
 
 NAME_CHARS = string.ascii_lowercase + string.digits
+MAX_DATASET_SIZE = 1_000_000   # DoS guard: cap allocation at ~36 MB per dataset.
 
 
 def make_dataset(n: int, seed: int):
@@ -15,6 +16,14 @@ def make_dataset(n: int, seed: int):
     All fields obey the validation ranges enforced by main_wrapper.parse_line, so the
     resulting buffer is indistinguishable from one parsed from valid user input.
     """
+    if not isinstance(n, int):
+        raise TypeError(f"n must be int, got {type(n).__name__}")
+    if n < 0:
+        raise ValueError(f"n must be non-negative, got {n}")
+    if n > MAX_DATASET_SIZE:
+        raise ValueError(
+            f"n={n} exceeds MAX_DATASET_SIZE={MAX_DATASET_SIZE}"
+        )
     rng = random.Random(seed)
     arr = (BusLine * n)()
     for i in range(n):

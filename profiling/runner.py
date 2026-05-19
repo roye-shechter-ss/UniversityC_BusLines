@@ -5,7 +5,7 @@ import math
 from dataclasses import asdict, dataclass
 from typing import Callable, Dict, List, Optional
 
-from bus_lines_binding import DISTANCE, bubble_sort_by_name, quick_sort
+from bus_lines_binding import DISTANCE, bus_bubble_sort, bus_quick_sort
 
 from .dataset import make_dataset
 from .timer import timeit
@@ -55,8 +55,8 @@ class Measurement:
 
 
 ALGORITHMS: Dict[str, Callable] = {
-    "bubble_sort": lambda arr, n: bubble_sort_by_name(arr, n),
-    "quick_sort":  lambda arr, n: quick_sort(arr, n, DISTANCE),
+    "bus_bubble_sort": lambda arr, n: bus_bubble_sort(arr, n),
+    "bus_quick_sort":  lambda arr, n: bus_quick_sort(arr, n, DISTANCE),
 }
 
 

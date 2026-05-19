@@ -1,5 +1,3 @@
-from dotenv import load_dotenv
-load_dotenv()
 """LLM bridge: builds a prompt from measurements + C source, returns Markdown narrative."""
 from __future__ import annotations
 
@@ -8,6 +6,15 @@ from pathlib import Path
 from typing import List, Optional
 
 from .runner import Measurement
+
+
+def _load_env_if_available() -> None:
+    """Best-effort .env load. Called from analyze() so importing this module is side-effect free."""
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return  # dotenv is optional — env vars from the shell still work
+    load_dotenv()
 
 DEFAULT_MODEL = "claude-sonnet-4-6"
 
@@ -27,12 +34,12 @@ For each algorithm, state the observed Big-O and justify by which ratio column \
 (time/N, time/(N·log2 N), time/N^2) is approximately constant across the N values.
 
 ## 2. Algorithm Comparison
-Compare bubble_sort and quick_sort head-to-head. Crossover behaviour, where one wins, \
+Compare bus_bubble_sort and bus_quick_sort head-to-head. Crossover behaviour, where one wins, \
 and the magnitude of the gap at the largest N tested.
 
 ## 3. C Implementation: Memory and Pointer Decisions
 Explain the concrete choices in the C source: pointer arithmetic over array indexing, \
-partition's `i = start - 1` OOB sentinel, bubble_sort's `end - i` shrinking inner bound, \
+partition's `i = start - 1` OOB sentinel, bus_bubble_sort's `end - i` shrinking inner bound, \
 and any other decisions affecting correctness or cache behaviour. Cite source line ranges.
 
 ## 4. Caveats and Threats to Validity
@@ -80,13 +87,21 @@ def analyze(
             "Install with:  pip install anthropic"
         ) from e
 
+    _load_env_if_available()
+
     key = api_key or os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise RuntimeError(
             "ANTHROPIC_API_KEY not set. Export it, pass --api-key, or run with --no-ai."
         )
 
-    client = anthropic.Anthropic(api_key=key)
+    # timeout=60s prevents the CLI from hanging on a stuck connection;
+    # max_retries=3 handles transient 429/5xx with the SDK's built-in exponential backoff.
+    client = anthropic.Anthropic(
+        api_key=key,
+        timeout=60.0,
+        max_retries=3,
+    )
     c_source = _load_c_source(repo_root)
     timings_md = _format_results_table(results)
 

@@ -7,11 +7,12 @@ from bus_lines_binding import (
     DISTANCE,
     DURATION,
     FREQUENCY,
-    bubble_sort_by_name,
-    quick_sort,
+    bus_bubble_sort,
+    bus_quick_sort,
 )
 
 VALID_MODES = ("by_name", "by_distance", "by_duration", "by_frequency", "test")
+MAX_NUM_LINES = 1_000_000   # DoS guard: each BusLine is ~36 bytes, cap allocation at ~36 MB.
 
 # Mirrors sscanf("%20[^,],%d,%d,%d", ...): up to 20 non-comma name chars, then three ints.
 _LINE_PATTERN = re.compile(r"^([^,]{1,20}),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)")
@@ -55,8 +56,13 @@ def _read_num_lines():
         if not line:
             return None
         m = re.match(r"\s*(-?\d+)", line)
-        if m and int(m.group(1)) > 0:
-            return int(m.group(1))
+        if m:
+            n = int(m.group(1))
+            if 0 < n <= MAX_NUM_LINES:
+                return n
+            if n > MAX_NUM_LINES:
+                print(f"Error: number of lines must not exceed {MAX_NUM_LINES}")
+                continue
         print("Error: number of lines should be a positive integer")
 
 
@@ -82,13 +88,13 @@ def main():
             valid += 1
 
     if mode == "by_name":
-        bubble_sort_by_name(bus_array, num_lines)
+        bus_bubble_sort(bus_array, num_lines)
     elif mode == "by_distance":
-        quick_sort(bus_array, num_lines, DISTANCE)
+        bus_quick_sort(bus_array, num_lines, DISTANCE)
     elif mode == "by_duration":
-        quick_sort(bus_array, num_lines, DURATION)
+        bus_quick_sort(bus_array, num_lines, DURATION)
     elif mode == "by_frequency":
-        quick_sort(bus_array, num_lines, FREQUENCY)
+        bus_quick_sort(bus_array, num_lines, FREQUENCY)
     # mode == "test" is accepted but unhandled here; the test runner lands in Step 14.
 
     if mode != "test":
